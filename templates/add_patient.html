@@ -1,0 +1,443 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-user-plus"></i> Add New Patient</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="patientForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="name" name="name" placeholder="Enter patient's full name" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="age" class="form-label">Age <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="age" name="age" min="0" max="150" placeholder="Age" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
+                            <select class="form-control" id="gender" name="gender" required>
+                                <option value="">Select</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" id="phone" name="phone" placeholder="10-digit mobile number" pattern="[0-9]{10}" maxlength="10" required>
+                            <small class="text-muted">Enter 10-digit mobile number without country code</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="emergency_contact" class="form-label">Emergency Contact</label>
+                            <input type="tel" class="form-control" id="emergency_contact" name="emergency_contact" placeholder="Emergency contact number" pattern="[0-9]{10}" maxlength="10">
+                            <small class="text-muted">Alternative contact for emergencies</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="2" placeholder="Enter complete address"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="blood_group" class="form-label">Blood Group</label>
+                            <select class="form-control" id="blood_group" name="blood_group">
+                                <option value="">Select Blood Group</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="marital_status" class="form-label">Marital Status</label>
+                            <select class="form-control" id="marital_status" name="marital_status">
+                                <option value="">Select</option>
+                                <option value="Single">Single</option>
+                                <option value="Married">Married</option>
+                                <option value="Divorced">Divorced</option>
+                                <option value="Widowed">Widowed</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="medical_history" class="form-label">Medical History</label>
+                        <textarea class="form-control" id="medical_history" name="medical_history" rows="3" placeholder="Enter any existing medical conditions, allergies, past surgeries, or ongoing treatments"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="medications" class="form-label">Current Medications</label>
+                        <textarea class="form-control" id="medications" name="medications" rows="2" placeholder="List any current medications the patient is taking"></textarea>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="insurance_provider" class="form-label">Insurance Provider</label>
+                            <input type="text" class="form-control" id="insurance_provider" name="insurance_provider" placeholder="Insurance company name">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="insurance_number" class="form-label">Insurance Policy Number</label>
+                            <input type="text" class="form-control" id="insurance_number" name="insurance_number" placeholder="Policy number">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="registration_date" class="form-label">Registration Date</label>
+                            <!-- FIXED: Removed now() and added id for JavaScript -->
+                            <input type="date" class="form-control" id="registration_date" name="registration_date">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="referred_by" class="form-label">Referred By</label>
+                            <input type="text" class="form-control" id="referred_by" name="referred_by" placeholder="Doctor or hospital who referred">
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> 
+                        <strong>Note:</strong> Fields marked with <span class="text-danger">*</span> are required. The patient will receive a registration confirmation via SMS/email.
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i> Register Patient
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-grid gap-2">
+                                <a href="{{ url_for('patients') }}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ===== FIX 1: Set today's date for registration_date =====
+    const today = new Date().toISOString().split('T')[0];
+    const regDateInput = document.getElementById('registration_date');
+    if (regDateInput) {
+        regDateInput.value = today;
+    }
+
+    // ===== Form validation =====
+    const form = document.getElementById('patientForm');
+    
+    form.addEventListener('submit', function(e) {
+        // Validate age
+        const age = document.getElementById('age').value;
+        if (age && (age < 0 || age > 150)) {
+            e.preventDefault();
+            alert('Please enter a valid age between 0 and 150');
+            return false;
+        }
+
+        // Validate phone number
+        const phone = document.getElementById('phone').value;
+        if (phone && !/^\d{10}$/.test(phone)) {
+            e.preventDefault();
+            alert('Please enter a valid 10-digit phone number');
+            return false;
+        }
+
+        // Validate emergency contact if provided
+        const emergency = document.getElementById('emergency_contact').value;
+        if (emergency && !/^\d{10}$/.test(emergency)) {
+            e.preventDefault();
+            alert('Please enter a valid 10-digit emergency contact number');
+            return false;
+        }
+
+        // Validate insurance number format if provided
+        const insuranceNum = document.getElementById('insurance_number').value;
+        if (insuranceNum && insuranceNum.length < 5) {
+            if (!confirm('Insurance policy number seems short. Continue anyway?')) {
+                e.preventDefault();
+                return false;
+            }
+        }
+    });
+
+    // Auto-format phone numbers
+    const phoneInputs = document.querySelectorAll('input[type="tel"]');
+    phoneInputs.forEach(input => {
+        input.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10);
+        });
+    });
+
+    // Age validation on input
+    document.getElementById('age').addEventListener('input', function(e) {
+        let value = parseInt(this.value);
+        if (value > 150) this.value = 150;
+        if (value < 0) this.value = 0;
+    });
+
+    // Preview functionality
+    const previewBtn = document.createElement('button');
+    previewBtn.type = 'button';
+    previewBtn.className = 'btn btn-info mb-3';
+    previewBtn.innerHTML = '<i class="fas fa-eye"></i> Preview Information';
+    previewBtn.onclick = previewPatientInfo;
+    
+    form.insertBefore(previewBtn, form.firstChild);
+});
+
+function previewPatientInfo() {
+    const name = document.getElementById('name').value || 'Not provided';
+    const age = document.getElementById('age').value || 'Not provided';
+    const gender = document.getElementById('gender').value || 'Not provided';
+    const phone = document.getElementById('phone').value || 'Not provided';
+    const bloodGroup = document.getElementById('blood_group').value || 'Not provided';
+    
+    const previewHtml = `
+        <div class="modal fade" id="previewModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header bg-info text-white">
+                        <h5 class="modal-title">Patient Information Preview</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <table class="table table-bordered">
+                            <tr>
+                                <th>Name:</th>
+                                <td>${name}</td>
+                            </tr>
+                            <tr>
+                                <th>Age:</th>
+                                <td>${age}</td>
+                            </tr>
+                            <tr>
+                                <th>Gender:</th>
+                                <td>${gender}</td>
+                            </tr>
+                            <tr>
+                                <th>Phone:</th>
+                                <td>${phone}</td>
+                            </tr>
+                            <tr>
+                                <th>Blood Group:</th>
+                                <td>${bloodGroup}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Remove existing modal if any
+    const existingModal = document.getElementById('previewModal');
+    if (existingModal) existingModal.remove();
+    
+    // Add new modal
+    document.body.insertAdjacentHTML('beforeend', previewHtml);
+    
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('previewModal'));
+    modal.show();
+}
+</script>
+
+<style>
+.card {
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    border: none;
+    border-radius: 10px;
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+    background: linear-gradient(45deg, #27ae60, #229954) !important;
+}
+
+.form-label {
+    font-weight: 500;
+    color: #2c3e50;
+    margin-bottom: 5px;
+}
+
+.form-control, .form-select {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    padding: 10px;
+    transition: all 0.3s;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #27ae60;
+    box-shadow: 0 0 0 0.2rem rgba(39,174,96,0.25);
+}
+
+.form-control:hover {
+    border-color: #229954;
+}
+
+.btn-success {
+    background: linear-gradient(45deg, #27ae60, #229954);
+    border: none;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.btn-success:hover {
+    background: linear-gradient(45deg, #229954, #27ae60);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(39,174,96,0.3);
+}
+
+.btn-info {
+    background: linear-gradient(45deg, #3498db, #2980b9);
+    border: none;
+    color: white;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.btn-info:hover {
+    background: linear-gradient(45deg, #2980b9, #3498db);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(52,152,219,0.3);
+    color: white;
+}
+
+.btn-secondary {
+    background: #95a5a6;
+    border: none;
+    padding: 10px 20px;
+    font-weight: 500;
+    transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+    background: #7f8c8d;
+    transform: translateY(-2px);
+}
+
+.alert-info {
+    background: #d1ecf1;
+    color: #0c5460;
+    border-color: #bee5eb;
+    border-radius: 5px;
+    padding: 15px;
+    margin: 20px 0;
+}
+
+.text-danger {
+    color: #e74c3c !important;
+}
+
+.text-muted {
+    color: #7f8c8d !important;
+    font-size: 0.85em;
+    margin-top: 5px;
+    display: block;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card {
+        margin: 10px;
+    }
+    
+    .btn {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .row {
+        margin-bottom: 0;
+    }
+    
+    .col-md-6 {
+        margin-bottom: 10px;
+    }
+}
+
+/* Animation for form fields */
+.form-control, .btn {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Custom checkbox/radio styling */
+.form-check-input:checked {
+    background-color: #27ae60;
+    border-color: #27ae60;
+}
+
+/* Loading state for submit button */
+.btn-success:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Tooltip styling */
+[data-tooltip] {
+    position: relative;
+    cursor: help;
+}
+
+[data-tooltip]:before {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 5px 10px;
+    background: #2c3e50;
+    color: white;
+    border-radius: 5px;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s;
+}
+
+[data-tooltip]:hover:before {
+    opacity: 1;
+    visibility: visible;
+    bottom: 120%;
+}
+</style>
+{% endblock %}

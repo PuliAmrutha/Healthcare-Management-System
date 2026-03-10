@@ -1,0 +1,396 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Left Column - Patient & Doctor Details -->
+        <div class="col-md-5">
+            <!-- Doctor Info Card -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-user-md"></i> Doctor Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="avatar-circle bg-primary text-white mx-auto" style="width: 80px; height: 80px; font-size: 2.5rem;">
+                            {{ appointment.doctor.name[0] }}
+                        </div>
+                        <h4 class="mt-3">Dr. {{ appointment.doctor.name }}</h4>
+                        <p class="text-muted">
+                            <i class="fas fa-stethoscope"></i> {{ appointment.doctor.specialization }}<br>
+                            <i class="fas fa-graduation-cap"></i> {{ appointment.doctor.qualification }}
+                        </p>
+                    </div>
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><i class="fas fa-phone text-primary"></i> Contact:</td>
+                            <td>{{ appointment.doctor.contact }}</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fas fa-envelope text-primary"></i> Email:</td>
+                            <td>{{ appointment.doctor.email }}</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fas fa-clock text-primary"></i> Available:</td>
+                            <td>{{ appointment.doctor.available_days }}<br>
+                                <small>{{ appointment.doctor.available_time_start }} - {{ appointment.doctor.available_time_end }}</small>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Patient Info Card -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-user"></i> Patient Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="avatar-circle bg-success text-white me-3" style="width: 60px; height: 60px; font-size: 2rem;">
+                            {{ appointment.patient.name[0] }}
+                        </div>
+                        <div>
+                            <h4 class="mb-1">{{ appointment.patient.name }}</h4>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-id-card"></i> Patient ID: PAT{{ appointment.patient.id }}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <table class="table table-borderless">
+                        <tr>
+                            <td><i class="fas fa-calendar-alt text-success"></i> Age:</td>
+                            <td>{{ appointment.patient.age }} years</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fas fa-venus-mars text-success"></i> Gender:</td>
+                            <td>{{ appointment.patient.gender }}</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fas fa-tint text-success"></i> Blood Group:</td>
+                            <td><span class="badge bg-danger">{{ appointment.patient.blood_group or 'Not specified' }}</span></td>
+                        </tr>
+                        <tr>
+                            <td><i class="fas fa-phone text-success"></i> Phone:</td>
+                            <td>{{ appointment.patient.phone }}</td>
+                        </tr>
+                        <tr>
+                            <td><i class="fas fa-map-marker-alt text-success"></i> Address:</td>
+                            <td>{{ appointment.patient.address or 'Not provided' }}</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column - Appointment & Prescription Form -->
+        <div class="col-md-7">
+            <!-- Appointment Details Card -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-calendar-check"></i> Appointment Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><i class="fas fa-calendar"></i> Date:</td>
+                                    <td><strong>{{ appointment.appointment_date }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-clock"></i> Time:</td>
+                                    <td><strong>{{ appointment.appointment_time }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-hourglass-half"></i> Duration:</td>
+                                    <td>30 minutes</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><i class="fas fa-hashtag"></i> Token:</td>
+                                    <td><span class="badge bg-primary fs-6">#{{ appointment.id }}</span></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-tag"></i> Type:</td>
+                                    <td>Regular Consultation</td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-info-circle"></i> Status:</td>
+                                    <td><span class="badge bg-warning">{{ appointment.status|upper }}</span></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Symptoms Section -->
+                    <div class="alert alert-info mt-3">
+                        <h6 class="mb-2"><i class="fas fa-notes-medical"></i> Patient Symptoms:</h6>
+                        <p class="mb-0">{{ appointment.symptoms }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prescription Form Card -->
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-prescription"></i> Write Prescription</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" id="prescriptionForm">
+                        <!-- Medicine Selection -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Medicine Name <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-capsules text-success"></i></span>
+                                <input type="text" class="form-control form-control-lg" id="medicine_name" 
+                                       name="medicine_name" placeholder="Search or type medicine name" 
+                                       list="medicine-suggestions" required>
+                            </div>
+                            <datalist id="medicine-suggestions">
+                                <option value="Paracetamol 500mg">
+                                <option value="Paracetamol 650mg">
+                                <option value="Amoxicillin 500mg">
+                                <option value="Azithromycin 500mg">
+                                <option value="Cetirizine 10mg">
+                                <option value="Ibuprofen 400mg">
+                                <option value="Metformin 500mg">
+                                <option value="Amlodipine 5mg">
+                                <option value="Omeprazole 20mg">
+                                <option value="Dolo 650mg">
+                                <option value="Crocin 500mg">
+                                <option value="Diclofenac 50mg">
+                            </datalist>
+                        </div>
+
+                        <!-- Dosage, Frequency, Duration -->
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Dosage <span class="text-danger">*</span></label>
+                                <select class="form-select" name="dosage" required>
+                                    <option value="">Select dosage</option>
+                                    <option value="500mg">500mg</option>
+                                    <option value="650mg">650mg</option>
+                                    <option value="250mg">250mg</option>
+                                    <option value="125mg">125mg</option>
+                                    <option value="10mg">10mg</option>
+                                    <option value="20mg">20mg</option>
+                                    <option value="40mg">40mg</option>
+                                    <option value="1 tablet">1 tablet</option>
+                                    <option value="2 tablets">2 tablets</option>
+                                    <option value="5ml">5ml</option>
+                                    <option value="10ml">10ml</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Frequency <span class="text-danger">*</span></label>
+                                <select class="form-select" name="frequency" required>
+                                    <option value="">Select frequency</option>
+                                    <option value="Once daily (OD)">Once daily (OD)</option>
+                                    <option value="Twice daily (BD)">Twice daily (BD)</option>
+                                    <option value="Three times daily (TDS)">Three times daily (TDS)</option>
+                                    <option value="Four times daily (QID)">Four times daily (QID)</option>
+                                    <option value="Every 4 hours">Every 4 hours</option>
+                                    <option value="Every 6 hours">Every 6 hours</option>
+                                    <option value="Every 8 hours">Every 8 hours</option>
+                                    <option value="At bedtime (HS)">At bedtime (HS)</option>
+                                    <option value="As needed (SOS)">As needed (SOS)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label fw-bold">Duration <span class="text-danger">*</span></label>
+                                <select class="form-select" name="duration" required>
+                                    <option value="">Select duration</option>
+                                    <option value="1 day">1 day</option>
+                                    <option value="3 days">3 days</option>
+                                    <option value="5 days">5 days</option>
+                                    <option value="7 days">7 days</option>
+                                    <option value="10 days">10 days</option>
+                                    <option value="14 days">14 days (2 weeks)</option>
+                                    <option value="21 days">21 days (3 weeks)</option>
+                                    <option value="1 month">1 month</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Timing & Route -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">When to Take</label>
+                                <select class="form-select" name="when_to_take">
+                                    <option value="">Select timing</option>
+                                    <option value="Before food">Before food</option>
+                                    <option value="After food">After food</option>
+                                    <option value="With food">With food</option>
+                                    <option value="Empty stomach">Empty stomach</option>
+                                    <option value="Any time">Any time</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label fw-bold">Route</label>
+                                <select class="form-select" name="route">
+                                    <option value="Oral">Oral</option>
+                                    <option value="Topical">Topical</option>
+                                    <option value="Injection">Injection</option>
+                                    <option value="Inhalation">Inhalation</option>
+                                    <option value="Sublingual">Sublingual</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Instructions -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Instructions</label>
+                            <textarea class="form-control" name="instructions" rows="3" 
+                                      placeholder="e.g., Take after meals, Avoid alcohol, Complete the course..."></textarea>
+                        </div>
+
+                        <!-- Quick Templates -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Quick Templates</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="fillFever()">
+                                    <i class="fas fa-thermometer-half"></i> Fever
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="fillCold()">
+                                    <i class="fas fa-head-side-cough"></i> Cold
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="fillPain()">
+                                    <i class="fas fa-bone"></i> Pain
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="fillInfection()">
+                                    <i class="fas fa-virus"></i> Infection
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="fillBP()">
+                                    <i class="fas fa-heartbeat"></i> BP
+                                </button>
+                                <button type="button" class="btn btn-outline-primary btn-sm" onclick="fillDiabetes()">
+                                    <i class="fas fa-tint"></i> Diabetes
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Submit Buttons -->
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-file-prescription"></i> Generate Prescription
+                            </button>
+                            <a href="{{ url_for('appointments') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+    font-weight: 600;
+}
+
+.table-borderless td {
+    padding: 0.5rem 0;
+    border: none;
+}
+
+.form-label {
+    margin-bottom: 0.3rem;
+    font-size: 0.9rem;
+}
+
+.btn-outline-primary {
+    border: 1px solid #3498db;
+    color: #3498db;
+}
+
+.btn-outline-primary:hover {
+    background: #3498db;
+    color: white;
+}
+</style>
+
+<script>
+function fillFever() {
+    document.querySelector('[name="medicine_name"]').value = 'Paracetamol';
+    document.querySelector('[name="dosage"]').value = '650mg';
+    document.querySelector('[name="frequency"]').value = 'Three times daily (TDS)';
+    document.querySelector('[name="duration"]').value = '3 days';
+    document.querySelector('[name="when_to_take"]').value = 'After food';
+    document.querySelector('[name="instructions"]').value = 'Take if fever is above 100°F. Drink plenty of water and rest.';
+}
+
+function fillCold() {
+    document.querySelector('[name="medicine_name"]').value = 'Cetirizine';
+    document.querySelector('[name="dosage"]').value = '10mg';
+    document.querySelector('[name="frequency"]').value = 'Once daily (OD)';
+    document.querySelector('[name="duration"]').value = '5 days';
+    document.querySelector('[name="when_to_take"]').value = 'At bedtime (HS)';
+    document.querySelector('[name="instructions"]').value = 'Take at night. May cause drowsiness. Avoid driving.';
+}
+
+function fillPain() {
+    document.querySelector('[name="medicine_name"]').value = 'Diclofenac';
+    document.querySelector('[name="dosage"]').value = '50mg';
+    document.querySelector('[name="frequency"]').value = 'Twice daily (BD)';
+    document.querySelector('[name="duration"]').value = '5 days';
+    document.querySelector('[name="when_to_take"]').value = 'After food';
+    document.querySelector('[name="instructions"]').value = 'Take after meals to avoid stomach irritation.';
+}
+
+function fillInfection() {
+    document.querySelector('[name="medicine_name"]').value = 'Amoxicillin';
+    document.querySelector('[name="dosage"]').value = '500mg';
+    document.querySelector('[name="frequency"]').value = 'Three times daily (TDS)';
+    document.querySelector('[name="duration"]').value = '7 days';
+    document.querySelector('[name="instructions"]').value = 'Complete the full course even if you feel better.';
+}
+
+function fillBP() {
+    document.querySelector('[name="medicine_name"]').value = 'Amlodipine';
+    document.querySelector('[name="dosage"]').value = '5mg';
+    document.querySelector('[name="frequency"]').value = 'Once daily (OD)';
+    document.querySelector('[name="duration"]').value = '1 month';
+    document.querySelector('[name="when_to_take"]').value = 'In the morning';
+    document.querySelector('[name="instructions"]').value = 'Take at same time daily. Monitor BP regularly.';
+}
+
+function fillDiabetes() {
+    document.querySelector('[name="medicine_name"]').value = 'Metformin';
+    document.querySelector('[name="dosage"]').value = '500mg';
+    document.querySelector('[name="frequency"]').value = 'Twice daily (BD)';
+    document.querySelector('[name="duration"]').value = '1 month';
+    document.querySelector('[name="when_to_take"]').value = 'With food';
+    document.querySelector('[name="instructions"]').value = 'Take with meals. Monitor blood sugar regularly.';
+}
+
+// Form validation
+document.getElementById('prescriptionForm').addEventListener('submit', function(e) {
+    if (!confirm('Generate and save this prescription?')) {
+        e.preventDefault();
+    }
+});
+</script>
+{% endblock %}

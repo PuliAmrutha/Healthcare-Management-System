@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-user-md"></i> Add New Doctor</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="specialization" class="form-label">Specialization</label>
+                            <select class="form-control" id="specialization" name="specialization" required>
+                                <option value="">Select Specialization...</option>
+                                <option value="Cardiologist">Cardiologist</option>
+                                <option value="Dermatologist">Dermatologist</option>
+                                <option value="Endocrinologist">Endocrinologist</option>
+                                <option value="Gastroenterologist">Gastroenterologist</option>
+                                <option value="General Physician">General Physician</option>
+                                <option value="Gynecologist">Gynecologist</option>
+                                <option value="Neurologist">Neurologist</option>
+                                <option value="Oncologist">Oncologist</option>
+                                <option value="Ophthalmologist">Ophthalmologist</option>
+                                <option value="Orthopedic">Orthopedic</option>
+                                <option value="Pediatrician">Pediatrician</option>
+                                <option value="Psychiatrist">Psychiatrist</option>
+                                <option value="Radiologist">Radiologist</option>
+                                <option value="Surgeon">Surgeon</option>
+                                <option value="Urologist">Urologist</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="qualification" class="form-label">Qualification</label>
+                            <input type="text" class="form-control" id="qualification" name="qualification" placeholder="e.g., MBBS, MD" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="experience_years" class="form-label">Years of Experience</label>
+                            <input type="number" class="form-control" id="experience_years" name="experience_years" min="0" max="70" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="contact" class="form-label">Contact Number</label>
+                            <input type="tel" class="form-control" id="contact" name="contact" placeholder="10-digit mobile number" pattern="[0-9]{10}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label for="available_days" class="form-label">Available Days</label>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="mon" name="available_days" value="Mon">
+                                <label class="form-check-label" for="mon">Monday</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="tue" name="available_days" value="Tue">
+                                <label class="form-check-label" for="tue">Tuesday</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="wed" name="available_days" value="Wed">
+                                <label class="form-check-label" for="wed">Wednesday</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="thu" name="available_days" value="Thu">
+                                <label class="form-check-label" for="thu">Thursday</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="fri" name="available_days" value="Fri">
+                                <label class="form-check-label" for="fri">Friday</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="sat" name="available_days" value="Sat">
+                                <label class="form-check-label" for="sat">Saturday</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="sun" name="available_days" value="Sun">
+                                <label class="form-check-label" for="sun">Sunday</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="available_time_start" class="form-label">Available From</label>
+                            <select class="form-control" id="available_time_start" name="available_time_start" required>
+                                <option value="">Select Time...</option>
+                                <option value="08:00 AM">08:00 AM</option>
+                                <option value="09:00 AM">09:00 AM</option>
+                                <option value="10:00 AM">10:00 AM</option>
+                                <option value="11:00 AM">11:00 AM</option>
+                                <option value="12:00 PM">12:00 PM</option>
+                                <option value="01:00 PM">01:00 PM</option>
+                                <option value="02:00 PM">02:00 PM</option>
+                                <option value="03:00 PM">03:00 PM</option>
+                                <option value="04:00 PM">04:00 PM</option>
+                                <option value="05:00 PM">05:00 PM</option>
+                                <option value="06:00 PM">06:00 PM</option>
+                                <option value="07:00 PM">07:00 PM</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="available_time_end" class="form-label">Available To</label>
+                            <select class="form-control" id="available_time_end" name="available_time_end" required>
+                                <option value="">Select Time...</option>
+                                <option value="08:00 AM">08:00 AM</option>
+                                <option value="09:00 AM">09:00 AM</option>
+                                <option value="10:00 AM">10:00 AM</option>
+                                <option value="11:00 AM">11:00 AM</option>
+                                <option value="12:00 PM">12:00 PM</option>
+                                <option value="01:00 PM">01:00 PM</option>
+                                <option value="02:00 PM">02:00 PM</option>
+                                <option value="03:00 PM">03:00 PM</option>
+                                <option value="04:00 PM">04:00 PM</option>
+                                <option value="05:00 PM">05:00 PM</option>
+                                <option value="06:00 PM">06:00 PM</option>
+                                <option value="07:00 PM">07:00 PM</option>
+                                <option value="08:00 PM">08:00 PM</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="consultation_fee" class="form-label">Consultation Fee (₹)</label>
+                            <input type="number" class="form-control" id="consultation_fee" name="consultation_fee" min="0" step="100" required>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> 
+                        <strong>Note:</strong> After adding the doctor, they will need to register on the system to access their account. Their login credentials will be sent to the provided email.
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Add Doctor
+                        </button>
+                        <a href="{{ url_for('doctors') }}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Form validation
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        // Validate that at least one day is selected
+        const checkboxes = document.querySelectorAll('input[name="available_days"]:checked');
+        if (checkboxes.length === 0) {
+            e.preventDefault();
+            alert('Please select at least one available day');
+            return false;
+        }
+
+        // Validate time range
+        const startTime = document.getElementById('available_time_start').value;
+        const endTime = document.getElementById('available_time_end').value;
+        
+        if (startTime && endTime && startTime >= endTime) {
+            e.preventDefault();
+            alert('End time must be after start time');
+            return false;
+        }
+
+        // Validate experience years
+        const experience = document.getElementById('experience_years').value;
+        if (experience < 0 || experience > 70) {
+            e.preventDefault();
+            alert('Please enter valid years of experience (0-70)');
+            return false;
+        }
+    });
+
+    // Combine selected days into a single string before form submission
+    form.addEventListener('submit', function() {
+        const checkboxes = document.querySelectorAll('input[name="available_days"]:checked');
+        const days = Array.from(checkboxes).map(cb => cb.value).join(',');
+        
+        // Create hidden input for combined days
+        const hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'available_days';
+        hiddenInput.value = days;
+        form.appendChild(hiddenInput);
+        
+        // Remove individual checkboxes from submission
+        checkboxes.forEach(cb => {
+            cb.removeAttribute('name');
+        });
+    });
+});
+</script>
+
+<style>
+.card {
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    border: none;
+    border-radius: 10px;
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+    background: linear-gradient(45deg, #3498db, #2980b9) !important;
+}
+
+.form-label {
+    font-weight: 500;
+    color: #2c3e50;
+}
+
+.form-control, .form-check-input {
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.form-control:focus {
+    border-color: #3498db;
+    box-shadow: 0 0 0 0.2rem rgba(52,152,219,0.25);
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #3498db, #2980b9);
+    border: none;
+    padding: 10px;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(45deg, #2980b9, #3498db);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(52,152,219,0.3);
+}
+
+.btn-secondary {
+    background: #95a5a6;
+    border: none;
+    padding: 10px;
+}
+
+.btn-secondary:hover {
+    background: #7f8c8d;
+}
+
+.alert-info {
+    background: #d1ecf1;
+    color: #0c5460;
+    border-color: #bee5eb;
+}
+
+.form-check-inline {
+    margin-right: 15px;
+    margin-bottom: 5px;
+}
+
+@media (max-width: 768px) {
+    .form-check-inline {
+        display: block;
+        margin-bottom: 10px;
+    }
+}
+</style>
+{% endblock %}

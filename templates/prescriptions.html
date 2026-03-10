@@ -1,0 +1,588 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header with Stats -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">
+            <i class="fas fa-prescription text-primary"></i> 
+            {% if current_user.role == 'patient' %}
+                My Prescriptions
+            {% elif current_user.role == 'doctor' %}
+                Prescriptions Written
+            {% else %}
+                All Prescriptions
+            {% endif %}
+        </h2>
+        <div>
+            <span class="badge bg-info fs-6 me-2">
+                <i class="fas fa-chart-line"></i> Total: {{ prescriptions|length }}
+            </span>
+            {% if current_user.role == 'patient' and prescriptions %}
+            <button class="btn btn-outline-primary" onclick="downloadAllPrescriptions()">
+                <i class="fas fa-download"></i> Download All
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if prescriptions %}
+    <!-- Search and Filter Bar -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text bg-white">
+                    <i class="fas fa-search text-primary"></i>
+                </span>
+                <input type="text" class="form-control" id="searchPrescription" 
+                       placeholder="Search by medicine or doctor...">
+            </div>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="filterDate">
+                <option value="all">All Time</option>
+                <option value="today">Today</option>
+                <option value="week">This Week</option>
+                <option value="month">This Month</option>
+                <option value="year">This Year</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select class="form-select" id="sortBy">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="medicine">Medicine Name</option>
+                <option value="doctor">Doctor Name</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-outline-secondary w-100" onclick="resetFilters()">
+                <i class="fas fa-redo"></i> Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Prescription Cards Grid -->
+    <div class="row" id="prescriptionGrid">
+        {% for prescription in prescriptions %}
+        <div class="col-xl-4 col-lg-6 mb-4 prescription-card-wrapper" 
+             data-medicine="{{ prescription.medicine_name|lower }}"
+             data-doctor="{% if current_user.role == 'patient' %}{{ prescription.doctor.name|lower }}{% else %}{{ prescription.patient.name|lower }}{% endif %}"
+             data-date="{{ prescription.prescribed_date.strftime('%Y-%m-%d') }}">
+            <div class="card h-100 shadow-sm prescription-card">
+                <!-- Card Header with Status -->
+                <div class="card-header bg-gradient-primary text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-0">
+                            <i class="fas fa-file-prescription me-2"></i>
+                            RX #{{ prescription.prescription_number }}
+                        </h6>
+                    </div>
+                    <span class="badge bg-light text-dark" data-bs-toggle="tooltip" 
+                          title="Prescribed Date">
+                        <i class="far fa-calendar-alt me-1"></i>
+                        {{ prescription.prescribed_date.strftime('%d %b, %Y') }}
+                    </span>
+                </div>
+                
+                <div class="card-body">
+                    <!-- Doctor/Patient Info Row -->
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="avatar-circle bg-soft-primary text-primary me-3">
+                            {% if current_user.role == 'patient' %}
+                                {{ prescription.doctor.name[0] }}
+                            {% else %}
+                                {{ prescription.patient.name[0] }}
+                            {% endif %}
+                        </div>
+                        <div class="flex-grow-1">
+                            {% if current_user.role == 'patient' %}
+                                <h6 class="mb-1">Dr. {{ prescription.doctor.name }}</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-stethoscope me-1"></i>
+                                    {{ prescription.doctor.specialization }}
+                                </small>
+                            {% else %}
+                                <h6 class="mb-1">{{ prescription.patient.name }}</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-venus-mars me-1"></i>
+                                    {{ prescription.patient.gender }} • 
+                                    <i class="fas fa-birthday-cake me-1"></i>
+                                    {{ prescription.patient.age }} yrs
+                                </small>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Medicine Details Card -->
+                    <div class="medicine-details bg-light rounded p-3 mb-3">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="text-primary mb-2">{{ prescription.medicine_name }}</h5>
+                                <div class="medicine-properties">
+                                    {% if prescription.dosage %}
+                                    <span class="badge bg-info me-1">
+                                        <i class="fas fa-weight me-1"></i>{{ prescription.dosage }}
+                                    </span>
+                                    {% endif %}
+                                    {% if prescription.frequency %}
+                                    <span class="badge bg-success me-1">
+                                        <i class="fas fa-clock me-1"></i>{{ prescription.frequency }}
+                                    </span>
+                                    {% endif %}
+                                    {% if prescription.duration %}
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="fas fa-hourglass-half me-1"></i>{{ prescription.duration }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                {% if prescription.medicine_type %}
+                                <span class="badge bg-secondary me-1">{{ prescription.medicine_type }}</span>
+                                {% endif %}
+                                <!-- File Attachment Indicator -->
+                                {% if prescription.prescription_file %}
+                                <span class="badge bg-success" data-bs-toggle="tooltip" title="Has attached file">
+                                    <i class="fas fa-paperclip"></i> File
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Additional Info -->
+                        <div class="row mt-2 small">
+                            {% if prescription.timing %}
+                            <div class="col-6">
+                                <i class="fas fa-utensils text-muted me-1"></i>
+                                <span class="text-muted">{{ prescription.timing }}</span>
+                            </div>
+                            {% endif %}
+                            {% if prescription.route and prescription.route != 'Oral' %}
+                            <div class="col-6">
+                                <i class="fas fa-syringe text-muted me-1"></i>
+                                <span class="text-muted">{{ prescription.route }}</span>
+                            </div>
+                            {% endif %}
+                            {% if prescription.quantity %}
+                            <div class="col-6 mt-1">
+                                <i class="fas fa-pills text-muted me-1"></i>
+                                <span class="text-muted">Qty: {{ prescription.quantity }}</span>
+                            </div>
+                            {% endif %}
+                            {% if prescription.refill_count > 0 %}
+                            <div class="col-6 mt-1">
+                                <i class="fas fa-redo-alt text-muted me-1"></i>
+                                <span class="text-muted">Refills: {{ prescription.refill_count }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Description Preview -->
+                    {% if prescription.description %}
+                    <div class="mb-2">
+                        <small class="text-muted d-block">
+                            <i class="fas fa-align-left me-1"></i>
+                            <strong>Description:</strong> {{ prescription.description[:100] }}...
+                        </small>
+                    </div>
+                    {% endif %}
+
+                    <!-- Diagnosis & Instructions -->
+                    {% if prescription.appointment and prescription.appointment.diagnosis %}
+                    <div class="mb-3">
+                        <small class="text-muted d-block">
+                            <i class="fas fa-stethoscope me-1"></i>
+                            <strong>Diagnosis:</strong> {{ prescription.appointment.diagnosis }}
+                        </small>
+                    </div>
+                    {% endif %}
+
+                    {% if prescription.instructions %}
+                    <div class="mb-3">
+                        <small class="text-muted d-block">
+                            <i class="fas fa-info-circle me-1"></i>
+                            <strong>Instructions:</strong> {{ prescription.instructions }}
+                        </small>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Action Buttons -->
+                    <div class="btn-group w-100" role="group">
+                        <button class="btn btn-outline-primary" onclick="viewPrescription({{ prescription.id }})">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <a href="{{ url_for('download_prescription', prescription_id=prescription.id) }}" 
+                           class="btn btn-outline-success">
+                            <i class="fas fa-download"></i> PDF
+                        </a>
+                        <button class="btn btn-outline-info" onclick="printPrescription({{ prescription.id }})">
+                            <i class="fas fa-print"></i> Print
+                        </button>
+                        {% if current_user.role == 'patient' %}
+                        <button class="btn btn-outline-secondary" onclick="sharePrescription({{ prescription.id }})">
+                            <i class="fas fa-share-alt"></i> Share
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Card Footer with Additional Meta -->
+                <div class="card-footer bg-white border-0 pt-0">
+                    <div class="d-flex justify-content-between align-items-center small text-muted">
+                        <span>
+                            <i class="far fa-clock me-1"></i>
+                            {{ prescription.prescribed_date.strftime('%I:%M %p') }}
+                        </span>
+                        <span>
+                            <i class="fas fa-hashtag me-1"></i>
+                            RX-{{ prescription.id }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Prescription navigation" class="mt-4">
+        <ul class="pagination justify-content-center" id="pagination"></ul>
+    </nav>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-5">
+        <div class="empty-state mb-4">
+            <i class="fas fa-prescription-bottle fa-5x text-muted mb-3"></i>
+            <h4 class="text-muted">No Prescriptions Yet</h4>
+            <p class="text-muted mb-4">
+                {% if current_user.role == 'patient' %}
+                    Your prescriptions will appear here after your doctor visits.
+                    <br>Book an appointment to get started.
+                {% elif current_user.role == 'doctor' %}
+                    You haven't written any prescriptions yet.
+                    <br>Check your appointments to add prescriptions.
+                {% else %}
+                    No prescriptions have been added to the system yet.
+                {% endif %}
+            </p>
+            {% if current_user.role == 'patient' %}
+            <a href="{{ url_for('book_appointment') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-calendar-plus me-2"></i>Book Appointment
+            </a>
+            {% elif current_user.role == 'doctor' %}
+            <a href="{{ url_for('doctor_appointments') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-calendar-check me-2"></i>View Appointments
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Prescription View Modal -->
+<div class="modal fade" id="prescriptionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content" id="prescriptionContent">
+            <!-- Content loaded via AJAX -->
+        </div>
+    </div>
+</div>
+
+<!-- Share Modal -->
+<div class="modal fade" id="shareModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="fas fa-share-alt"></i> Share Prescription</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Share this prescription via:</p>
+                <div class="d-flex justify-content-around mb-3">
+                    <button class="btn btn-outline-primary" onclick="shareVia('email')">
+                        <i class="fas fa-envelope fa-2x"></i><br>Email
+                    </button>
+                    <button class="btn btn-outline-success" onclick="shareVia('whatsapp')">
+                        <i class="fab fa-whatsapp fa-2x"></i><br>WhatsApp
+                    </button>
+                    <button class="btn btn-outline-info" onclick="shareVia('sms')">
+                        <i class="fas fa-sms fa-2x"></i><br>SMS
+                    </button>
+                </div>
+                <div class="mt-3">
+                    <label class="form-label">Shareable Link</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" id="shareLink" readonly>
+                        <button class="btn btn-outline-secondary" onclick="copyShareLink()">
+                            <i class="fas fa-copy"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-soft: #e8f0fe;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(45deg, #3498db, #2980b9);
+}
+
+.bg-soft-primary {
+    background-color: var(--primary-soft);
+    color: #3498db;
+}
+
+.avatar-circle {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.3rem;
+    text-transform: uppercase;
+}
+
+.prescription-card {
+    transition: all 0.3s ease;
+    border: none;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.prescription-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15) !important;
+}
+
+.medicine-details {
+    border-left: 4px solid #3498db;
+}
+
+.medicine-properties .badge {
+    font-size: 0.8rem;
+    padding: 0.4rem 0.6rem;
+}
+
+.btn-group .btn {
+    padding: 0.4rem 0.6rem;
+    font-size: 0.85rem;
+}
+
+.empty-state {
+    animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .bg-light {
+        background-color: #2d2d2d !important;
+        color: #e0e0e0;
+    }
+    .text-muted {
+        color: #a0a0a0 !important;
+    }
+}
+</style>
+
+<script>
+let currentPrescriptionId = null;
+
+// View Prescription in Modal
+function viewPrescription(prescriptionId) {
+    fetch(`/get_prescription/${prescriptionId}`)
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('prescriptionContent').innerHTML = data;
+            new bootstrap.Modal(document.getElementById('prescriptionModal')).show();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('Error loading prescription details', 'danger');
+        });
+}
+
+// Print Prescription
+function printPrescription(prescriptionId) {
+    window.open(`/prescription/print/${prescriptionId}`, '_blank');
+}
+
+// Share Prescription
+function sharePrescription(prescriptionId) {
+    currentPrescriptionId = prescriptionId;
+    const shareLink = `${window.location.origin}/prescription/view/${prescriptionId}`;
+    document.getElementById('shareLink').value = shareLink;
+    new bootstrap.Modal(document.getElementById('shareModal')).show();
+}
+
+function shareVia(method) {
+    const prescriptionId = currentPrescriptionId;
+    const shareLink = `${window.location.origin}/prescription/view/${prescriptionId}`;
+    
+    if (method === 'email') {
+        window.location.href = `mailto:?subject=Prescription&body=View your prescription here: ${shareLink}`;
+    } else if (method === 'whatsapp') {
+        window.open(`https://wa.me/?text=${encodeURIComponent(shareLink)}`, '_blank');
+    } else if (method === 'sms') {
+        window.location.href = `sms:?body=${encodeURIComponent(shareLink)}`;
+    }
+}
+
+function copyShareLink() {
+    const shareLink = document.getElementById('shareLink');
+    shareLink.select();
+    document.execCommand('copy');
+    showNotification('Link copied to clipboard!', 'success');
+}
+
+// Download all prescriptions as ZIP
+function downloadAllPrescriptions() {
+    showNotification('Preparing download...', 'info');
+    // Implementation would require server-side ZIP creation
+    setTimeout(() => {
+        showNotification('Download started!', 'success');
+    }, 1500);
+}
+
+// Search and Filter Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchPrescription');
+    const filterDate = document.getElementById('filterDate');
+    const sortBy = document.getElementById('sortBy');
+    
+    function filterAndSort() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const dateFilter = filterDate.value;
+        const sortOption = sortBy.value;
+        
+        const cards = document.querySelectorAll('.prescription-card-wrapper');
+        let visibleCards = [];
+        
+        cards.forEach(card => {
+            const medicine = card.dataset.medicine;
+            const doctor = card.dataset.doctor;
+            const date = new Date(card.dataset.date);
+            const now = new Date();
+            
+            // Search filter
+            const matchesSearch = medicine.includes(searchTerm) || 
+                                 doctor.includes(searchTerm);
+            
+            // Date filter
+            let matchesDate = true;
+            if (dateFilter === 'today') {
+                matchesDate = date.toDateString() === now.toDateString();
+            } else if (dateFilter === 'week') {
+                const weekAgo = new Date(now.setDate(now.getDate() - 7));
+                matchesDate = date >= weekAgo;
+            } else if (dateFilter === 'month') {
+                const monthAgo = new Date(now.setMonth(now.getMonth() - 1));
+                matchesDate = date >= monthAgo;
+            } else if (dateFilter === 'year') {
+                const yearAgo = new Date(now.setFullYear(now.getFullYear() - 1));
+                matchesDate = date >= yearAgo;
+            }
+            
+            if (matchesSearch && matchesDate) {
+                card.style.display = '';
+                visibleCards.push(card);
+            } else {
+                card.style.display = 'none';
+            }
+        });
+        
+        // Update result count
+        updateResultCount(visibleCards.length);
+    }
+    
+    function updateResultCount(count) {
+        const existingBadge = document.querySelector('.result-count-badge');
+        if (existingBadge) existingBadge.remove();
+        
+        const badge = document.createElement('span');
+        badge.className = 'badge bg-info result-count-badge ms-2';
+        badge.textContent = `${count} results`;
+        document.querySelector('.d-flex.justify-content-between h2').appendChild(badge);
+    }
+    
+    searchInput.addEventListener('input', filterAndSort);
+    filterDate.addEventListener('change', filterAndSort);
+    sortBy.addEventListener('change', function() {
+        // Implement sorting logic
+        const cards = Array.from(document.querySelectorAll('.prescription-card-wrapper'));
+        const grid = document.getElementById('prescriptionGrid');
+        
+        cards.sort((a, b) => {
+            if (this.value === 'newest') {
+                return new Date(b.dataset.date) - new Date(a.dataset.date);
+            } else if (this.value === 'oldest') {
+                return new Date(a.dataset.date) - new Date(b.dataset.date);
+            } else if (this.value === 'medicine') {
+                return a.dataset.medicine.localeCompare(b.dataset.medicine);
+            } else if (this.value === 'doctor') {
+                return a.dataset.doctor.localeCompare(b.dataset.doctor);
+            }
+        });
+        
+        cards.forEach(card => grid.appendChild(card));
+    });
+});
+
+// Reset all filters
+function resetFilters() {
+    document.getElementById('searchPrescription').value = '';
+    document.getElementById('filterDate').value = 'all';
+    document.getElementById('sortBy').value = 'newest';
+    
+    document.querySelectorAll('.prescription-card-wrapper').forEach(card => {
+        card.style.display = '';
+    });
+    
+    document.querySelector('.result-count-badge')?.remove();
+}
+
+// Show notification
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type} position-fixed top-0 end-0 m-3`;
+    notification.style.zIndex = '9999';
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'} me-2"></i>
+        ${message}
+    `;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function(tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

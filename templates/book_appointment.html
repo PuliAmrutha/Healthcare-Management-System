@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-calendar-plus"></i> Book Appointment</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('book_appointment') }}">
+                    <div class="mb-3">
+                        <label for="doctor_id" class="form-label">Select Doctor <span class="text-danger">*</span></label>
+                        <select class="form-control" id="doctor_id" name="doctor_id" required>
+                            <option value="">-- Choose a doctor --</option>
+                            {% for doctor in doctors %}
+                            <option value="{{ doctor.id }}">
+                                Dr. {{ doctor.name }} - {{ doctor.specialization }} (₹{{ doctor.consultation_fee }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="appointment_date" class="form-label">Appointment Date <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="appointment_date" name="appointment_date" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="appointment_time" class="form-label">Appointment Time <span class="text-danger">*</span></label>
+                            <select class="form-control" id="appointment_time" name="appointment_time" required>
+                                <option value="">-- Select time --</option>
+                                <option value="09:00 AM">09:00 AM</option>
+                                <option value="10:00 AM">10:00 AM</option>
+                                <option value="11:00 AM">11:00 AM</option>
+                                <option value="02:00 PM">02:00 PM</option>
+                                <option value="03:00 PM">03:00 PM</option>
+                                <option value="04:00 PM">04:00 PM</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="symptoms" class="form-label">
+                            <i class="fas fa-notes-medical"></i> Symptoms / Reason for Visit <span class="text-danger">*</span>
+                        </label>
+                        <textarea class="form-control" id="symptoms" name="symptoms" rows="4" 
+                                  placeholder="Please describe your symptoms" required></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-check-circle"></i> Book Appointment
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('appointment_date').min = today;
+});
+</script>
+{% endblock %}

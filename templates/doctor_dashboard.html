@@ -1,0 +1,371 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-tachometer-alt text-primary"></i> Doctor Dashboard</h2>
+        <div>
+            <span class="badge bg-primary fs-6 me-2">Dr. {{ doctor.name }}</span>
+            <span class="badge bg-info fs-6">{{ doctor.specialization }}</span>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">Today's Appointments</h6>
+                            <h3 class="mt-2 mb-0">{{ today_appointments|length }}</h3>
+                        </div>
+                        <i class="fas fa-calendar-day fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">Pending</h6>
+                            <h3 class="mt-2 mb-0">{{ pending_count }}</h3>
+                        </div>
+                        <i class="fas fa-clock fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">Completed</h6>
+                            <h3 class="mt-2 mb-0">{{ completed_count }}</h3>
+                        </div>
+                        <i class="fas fa-check-circle fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">Total Patients</h6>
+                            <h3 class="mt-2 mb-0">{{ total_patients }}</h3>
+                        </div>
+                        <i class="fas fa-users fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Today's Appointments -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-clock"></i> Today's Appointments</h5>
+                </div>
+                <div class="card-body">
+                    {% if today_appointments and today_appointments|length > 0 %}
+                    <div class="list-group">
+                        {% for apt in today_appointments %}
+                        <div class="list-group-item list-group-item-action">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ apt.patient.name }}</h6>
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock"></i> {{ apt.appointment_time }}
+                                    </small>
+                                </div>
+                                <a href="{{ url_for('upload_prescription', appointment_id=apt.id) }}" 
+                                   class="btn btn-sm btn-success">
+                                    <i class="fas fa-prescription"></i> Upload
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">No appointments scheduled for today</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming Appointments -->
+        <div class="col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt"></i> Upcoming Appointments</h5>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_appointments and upcoming_appointments|length > 0 %}
+                    <div class="list-group">
+                        {% for apt in upcoming_appointments %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ apt.patient.name }}</h6>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar"></i> {{ apt.appointment_date }}
+                                        <i class="fas fa-clock ms-2"></i> {{ apt.appointment_time }}
+                                    </small>
+                                </div>
+                                <span class="badge bg-warning">Scheduled</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center py-4">No upcoming appointments</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Completed Appointments -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Recently Completed</h5>
+                </div>
+                <div class="card-body">
+                    {% if completed_appointments and completed_appointments|length > 0 %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Patient</th>
+                                    <th>Diagnosis</th>
+                                    <th>Medicine</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for apt in completed_appointments %}
+                                <tr>
+                                    <td>{{ apt.appointment_date }}</td>
+                                    <td>{{ apt.patient.name }}</td>
+                                    <td>{{ apt.diagnosis or 'N/A' }}</td>
+                                    <td>
+                                        <!-- FIXED: Use |first instead of .first() -->
+                                        {% set prescription = apt.prescriptions|first %}
+                                        {% if prescription %}
+                                            {{ prescription.medicine_name }}
+                                        {% else %}
+                                            <span class="text-muted">No prescription</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% set prescription = apt.prescriptions|first %}
+                                        {% if prescription %}
+                                        <a href="{{ url_for('view_prescription', prescription_id=prescription.id) }}" 
+                                           class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                        {% else %}
+                                        <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-check-circle fa-4x text-muted mb-3"></i>
+                        <h5 class="text-muted">No completed appointments yet</h5>
+                        <p class="text-muted">Completed appointments will appear here after you add prescriptions</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Prescriptions -->
+    {% if recent_prescriptions and recent_prescriptions|length > 0 %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-prescription"></i> Recent Prescriptions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Patient</th>
+                                    <th>Medicine</th>
+                                    <th>Dosage</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for prescription in recent_prescriptions %}
+                                <tr>
+                                    <td>{{ prescription.prescribed_date.strftime('%d-%m-%Y') }}</td>
+                                    <td>{{ prescription.patient.name }}</td>
+                                    <td>{{ prescription.medicine_name }}</td>
+                                    <td>{{ prescription.dosage }}</td>
+                                    <td>
+                                        <a href="{{ url_for('view_prescription', prescription_id=prescription.id) }}" 
+                                           class="btn btn-sm btn-info">
+                                            <i class="fas fa-eye"></i> View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+    font-weight: 600;
+}
+
+.list-group-item {
+    border-left: none;
+    border-right: none;
+    transition: all 0.3s;
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa;
+    transform: translateX(5px);
+}
+
+.btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+}
+
+.badge {
+    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+}
+
+.bg-primary {
+    background: linear-gradient(45deg, #3498db, #2980b9) !important;
+}
+
+.bg-warning {
+    background: linear-gradient(45deg, #f39c12, #e67e22) !important;
+}
+
+.bg-success {
+    background: linear-gradient(45deg, #27ae60, #229954) !important;
+}
+
+.bg-info {
+    background: linear-gradient(45deg, #3498db, #2980b9) !important;
+}
+
+.btn-success {
+    background: linear-gradient(45deg, #27ae60, #229954);
+    border: none;
+    transition: all 0.3s;
+}
+
+.btn-success:hover {
+    background: linear-gradient(45deg, #229954, #27ae60);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(39,174,96,0.3);
+}
+
+.btn-info {
+    background: linear-gradient(45deg, #3498db, #2980b9);
+    border: none;
+    color: white;
+    transition: all 0.3s;
+}
+
+.btn-info:hover {
+    background: linear-gradient(45deg, #2980b9, #3498db);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(52,152,219,0.3);
+    color: white;
+}
+
+/* Empty state styling */
+.text-center.py-5 {
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card {
+        margin-bottom: 1rem;
+    }
+    
+    .btn-sm {
+        padding: 0.3rem 0.6rem;
+        font-size: 0.8rem;
+    }
+}
+</style>
+
+<script>
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+});
+</script>
+{% endblock %}

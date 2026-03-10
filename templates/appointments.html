@@ -1,0 +1,546 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-calendar-check text-primary"></i> Appointment Management</h2>
+        {% if current_user.role == 'patient' %}
+        <a href="{{ url_for('book_appointment') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Book New Appointment
+        </a>
+        {% endif %}
+    </div>
+
+    <!-- Statistics Cards (Visible only to doctors and staff) -->
+    {% if current_user.role in ['doctor', 'staff', 'admin'] %}
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">Total Appointments</h6>
+                            <h3 class="mt-2 mb-0">{{ appointments|length }}</h3>
+                        </div>
+                        <i class="fas fa-calendar fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">Scheduled</h6>
+                            <h3 class="mt-2 mb-0">{{ appointments|selectattr('status', 'equalto', 'scheduled')|list|length }}</h3>
+                        </div>
+                        <i class="fas fa-clock fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">Completed</h6>
+                            <h3 class="mt-2 mb-0">{{ appointments|selectattr('status', 'equalto', 'completed')|list|length }}</h3>
+                        </div>
+                        <i class="fas fa-check-circle fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0">Total Patients</h6>
+                            <h3 class="mt-2 mb-0">{{ appointments|map(attribute='patient_id')|unique|list|length }}</h3>
+                        </div>
+                        <i class="fas fa-users fa-3x opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Check if there are any appointments -->
+    {% if appointments and appointments|length > 0 %}
+    <!-- Appointments Table -->
+    <div class="card shadow">
+        <div class="card-header bg-white">
+            <ul class="nav nav-tabs card-header-tabs" id="appointmentTabs" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="all-tab" data-bs-toggle="tab" href="#all" role="tab">
+                        <i class="fas fa-list"></i> All Appointments
+                    </a>
+                </li>
+                {% if current_user.role in ['doctor', 'staff', 'admin'] %}
+                <li class="nav-item">
+                    <a class="nav-link" id="scheduled-tab" data-bs-toggle="tab" href="#scheduled" role="tab">
+                        <i class="fas fa-clock text-warning"></i> Scheduled
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="completed-tab" data-bs-toggle="tab" href="#completed" role="tab">
+                        <i class="fas fa-check-circle text-success"></i> Completed
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="cancelled-tab" data-bs-toggle="tab" href="#cancelled" role="tab">
+                        <i class="fas fa-times-circle text-danger"></i> Cancelled
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+        <div class="card-body">
+            <div class="tab-content" id="appointmentTabsContent">
+                <!-- All Appointments Tab -->
+                <div class="tab-pane fade show active" id="all" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-hover datatable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Date & Time</th>
+                                    <th>{% if current_user.role == 'patient' %}Doctor{% else %}Patient{% endif %} Details</th>
+                                    <th>Symptoms</th>
+                                    <th>Status</th>
+                                    {% if current_user.role in ['doctor', 'staff', 'admin'] %}
+                                    <th>Prescription</th>
+                                    {% endif %}
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for apt in appointments %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark">{{ apt.appointment_date }}</span><br>
+                                        <small class="text-muted">{{ apt.appointment_time }}</small>
+                                    </td>
+                                    <td>
+                                        {% if current_user.role == 'patient' %}
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-circle bg-success text-white me-2">
+                                                    {{ apt.doctor.name[0] }}
+                                                </div>
+                                                <div>
+                                                    <strong>Dr. {{ apt.doctor.name }}</strong><br>
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-stethoscope"></i> {{ apt.doctor.specialization }}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        {% else %}
+                                            <div class="d-flex align-items-center">
+                                                <div class="avatar-circle bg-primary text-white me-2">
+                                                    {{ apt.patient.name[0] }}
+                                                </div>
+                                                <div>
+                                                    <strong>{{ apt.patient.name }}</strong><br>
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-venus-mars"></i> {{ apt.patient.gender }} | 
+                                                        <i class="fas fa-birthday-cake"></i> {{ apt.patient.age }} yrs | 
+                                                        <i class="fas fa-phone"></i> {{ apt.patient.phone }}
+                                                    </small>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-outline-info" 
+                                                onclick="showSymptoms('{{ apt.symptoms|escape }}')">
+                                            <i class="fas fa-notes-medical"></i> View
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ 'warning' if apt.status == 'scheduled' else 'success' if apt.status == 'completed' else 'danger' }}">
+                                            <i class="fas fa-{{ 'clock' if apt.status == 'scheduled' else 'check-circle' if apt.status == 'completed' else 'times-circle' }}"></i>
+                                            {{ apt.status|upper }}
+                                        </span>
+                                    </td>
+                                    {% if current_user.role in ['doctor', 'staff', 'admin'] %}
+                                    <td>
+                                        {% if apt.status == 'completed' %}
+                                            <!-- FIXED: Use |first instead of .first() -->
+                                            {% set prescription = apt.prescriptions|first %}
+                                            {% if prescription %}
+                                            <button type="button" class="btn btn-sm btn-success" 
+                                                    onclick="viewPrescription({{ prescription.id }})">
+                                                <i class="fas fa-file-prescription"></i> View RX
+                                            </button>
+                                            {% else %}
+                                            <span class="text-muted">No prescription</span>
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">—</span>
+                                        {% endif %}
+                                    </td>
+                                    {% endif %}
+                                    <td>
+                                        {% if apt.status == 'scheduled' and current_user.role == 'doctor' %}
+                                        <a href="{{ url_for('upload_prescription', appointment_id=apt.id) }}" 
+                                           class="btn btn-sm btn-success">
+                                            <i class="fas fa-prescription"></i> Add Prescription
+                                        </a>
+                                        {% endif %}
+                                        
+                                        {% if apt.status == 'scheduled' and current_user.role == 'patient' %}
+                                        <a href="{{ url_for('cancel_appointment', id=apt.id) }}" 
+                                           class="btn btn-sm btn-danger"
+                                           onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                                            <i class="fas fa-times"></i> Cancel
+                                        </a>
+                                        {% endif %}
+                                        
+                                        {% if current_user.role == 'patient' and apt.status == 'completed' %}
+                                        <span class="text-success"><i class="fas fa-check-circle"></i> Completed</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Scheduled Tab (Doctor/Staff View) -->
+                {% if current_user.role in ['doctor', 'staff', 'admin'] %}
+                <div class="tab-pane fade" id="scheduled" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date/Time</th>
+                                    <th>Patient</th>
+                                    <th>Contact</th>
+                                    <th>Symptoms</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for apt in appointments if apt.status == 'scheduled' %}
+                                <tr>
+                                    <td>{{ apt.appointment_date }}<br><small>{{ apt.appointment_time }}</small></td>
+                                    <td>
+                                        <strong>{{ apt.patient.name }}</strong><br>
+                                        <small>{{ apt.patient.gender }}, {{ apt.patient.age }} yrs</small>
+                                    </td>
+                                    <td>{{ apt.patient.phone }}</td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-outline-info" 
+                                                onclick="showSymptoms('{{ apt.symptoms|escape }}')">
+                                            <i class="fas fa-notes-medical"></i> View
+                                        </button>
+                                    </td>
+                                    <td>
+                                        {% if current_user.role == 'doctor' %}
+                                        <a href="{{ url_for('upload_prescription', appointment_id=apt.id) }}" 
+                                           class="btn btn-sm btn-success">
+                                            <i class="fas fa-prescription"></i> Add Prescription
+                                        </a>
+                                        {% else %}
+                                        <span class="badge bg-warning">Waiting for doctor</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Completed Tab -->
+                <div class="tab-pane fade" id="completed" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Medicine</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for apt in appointments if apt.status == 'completed' %}
+                                <tr>
+                                    <td>{{ apt.appointment_date }}</td>
+                                    <td>{{ apt.patient.name }}</td>
+                                    <td>Dr. {{ apt.doctor.name }}</td>
+                                    <td>
+                                        <!-- FIXED: Use |first instead of .first() -->
+                                        {% set prescription = apt.prescriptions|first %}
+                                        {% if prescription %}
+                                            <span class="badge bg-info">{{ prescription.medicine_name }}</span>
+                                        {% else %}
+                                            <span class="text-muted">No prescription</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% set prescription = apt.prescriptions|first %}
+                                        {% if prescription %}
+                                        <button class="btn btn-sm btn-info" 
+                                                onclick="viewPrescription({{ prescription.id }})">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Cancelled Tab -->
+                <div class="tab-pane fade" id="cancelled" role="tabpanel">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Patient</th>
+                                    <th>Doctor</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for apt in appointments if apt.status == 'cancelled' %}
+                                <tr>
+                                    <td>{{ apt.appointment_date }}</td>
+                                    <td>{{ apt.patient.name }}</td>
+                                    <td>Dr. {{ apt.doctor.name }}</td>
+                                    <td><span class="badge bg-danger">Cancelled</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- No Appointments Found Section -->
+    <div class="text-center py-5">
+        <div class="empty-state mb-4">
+            <i class="fas fa-calendar-times fa-5x text-muted mb-3"></i>
+            <h3 class="text-muted">No Appointments Found</h3>
+            <p class="text-muted mb-4">
+                {% if current_user.role == 'patient' %}
+                    You haven't booked any appointments yet.
+                    <br>Book your first appointment to get started.
+                {% elif current_user.role == 'doctor' %}
+                    You have no appointments scheduled.
+                    <br>Check back later when patients book appointments.
+                {% else %}
+                    There are no appointments in the system yet.
+                {% endif %}
+            </p>
+            {% if current_user.role == 'patient' %}
+            <a href="{{ url_for('book_appointment') }}" class="btn btn-primary btn-lg">
+                <i class="fas fa-calendar-plus me-2"></i>Book Your First Appointment
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Symptoms Modal -->
+<div class="modal fade" id="symptomsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="fas fa-notes-medical"></i> Patient Symptoms</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="symptomsText">
+                <!-- Symptoms will be displayed here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Prescription Modal -->
+<div class="modal fade" id="prescriptionModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="prescriptionContent">
+            <!-- Prescription details will be loaded here -->
+        </div>
+    </div>
+</div>
+
+<style>
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+.badge {
+    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.nav-tabs .nav-link {
+    color: #495057;
+    font-weight: 500;
+    border: none;
+    padding: 0.75rem 1rem;
+}
+
+.nav-tabs .nav-link:hover {
+    border: none;
+    color: #3498db;
+}
+
+.nav-tabs .nav-link.active {
+    color: #3498db;
+    font-weight: 600;
+    background: transparent;
+    border-bottom: 2px solid #3498db;
+}
+
+.card {
+    border: none;
+    border-radius: 10px;
+}
+
+.card-header {
+    background-color: white;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    border-radius: 10px 10px 0 0 !important;
+    padding: 1rem 1.5rem;
+}
+
+.btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.85rem;
+}
+
+.empty-state {
+    animation: fadeInUp 0.5s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* DataTables customization */
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_filter {
+    margin-bottom: 1rem;
+}
+
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate {
+    margin-top: 1rem;
+}
+
+.page-item.active .page-link {
+    background-color: #3498db;
+    border-color: #3498db;
+}
+
+.page-link {
+    color: #3498db;
+}
+
+.page-link:hover {
+    color: #2980b9;
+}
+</style>
+
+<script>
+function showSymptoms(symptoms) {
+    document.getElementById('symptomsText').innerHTML = `
+        <div class="p-3">
+            <p class="mb-0">${symptoms}</p>
+        </div>
+    `;
+    new bootstrap.Modal(document.getElementById('symptomsModal')).show();
+}
+
+function viewPrescription(prescriptionId) {
+    fetch(`/get_prescription/${prescriptionId}`)
+        .then(response => response.text())
+        .then(data => {
+            document.getElementById('prescriptionContent').innerHTML = data;
+            new bootstrap.Modal(document.getElementById('prescriptionModal')).show();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error loading prescription details');
+        });
+}
+
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+});
+
+// Initialize DataTable only if jQuery is available and there are rows
+if (typeof jQuery !== 'undefined' && document.querySelectorAll('.datatable tbody tr').length > 0) {
+    $(document).ready(function() {
+        $('.datatable').DataTable({
+            pageLength: 10,
+            ordering: true,
+            responsive: true,
+            language: {
+                search: "Search:",
+                lengthMenu: "Show _MENU_ entries",
+                info: "Showing _START_ to _END_ of _TOTAL_ entries",
+                infoEmpty: "Showing 0 to 0 of 0 entries",
+                infoFiltered: "(filtered from _MAX_ total entries)",
+                paginate: {
+                    first: "First",
+                    last: "Last",
+                    next: "Next",
+                    previous: "Previous"
+                }
+            }
+        });
+    });
+}
+</script>
+
+<!-- Add DataTables CSS and JS -->
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/dataTables.bootstrap5.min.css">
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/dataTables.bootstrap5.min.js"></script>
+
+<!-- Add jQuery if not already loaded -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+{% endblock %}

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .navbar-brand {
+            font-weight: bold;
+            color: #2c3e50 !important;
+        }
+        .sidebar {
+            min-height: 100vh;
+            background: #2c3e50;
+            color: white;
+        }
+        .sidebar a {
+            color: #ecf0f1;
+            padding: 15px;
+            display: block;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .sidebar a:hover {
+            background: #34495e;
+            padding-left: 25px;
+        }
+        .sidebar a i {
+            margin-right: 10px;
+        }
+        .sidebar a.text-danger:hover {
+            background: #c0392b;
+            color: white !important;
+        }
+        .content {
+            padding: 20px;
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 30px rgba(0,0,0,0.15);
+        }
+        .stat-card {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .btn-primary {
+            background: #3498db;
+            border: none;
+        }
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        .flash-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            animation: slideIn 0.5s;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        .badge {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.75rem;
+        }
+        .badge-warning {
+            background: #f39c12;
+            color: white;
+        }
+        .badge-success {
+            background: #27ae60;
+            color: white;
+        }
+        .badge-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .badge-info {
+            background: #3498db;
+            color: white;
+        }
+        .table th {
+            background: #f8f9fa;
+        }
+        .footer {
+            margin-top: 50px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            {% if current_user.is_authenticated %}
+            <!-- Sidebar -->
+            <div class="col-md-2 p-0 sidebar">
+                <div class="p-3">
+                    <h4 class="text-center mb-4">
+                        <i class="fas fa-heartbeat text-primary"></i> HMS
+                    </h4>
+                    <hr class="bg-light">
+                </div>
+                
+                <!-- FIXED: Conditional dashboard link for doctors -->
+                <a href="{% if current_user.role == 'doctor' %}{{ url_for('doctor_dashboard') }}{% else %}{{ url_for('dashboard') }}{% endif %}">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a>
+                
+                {% if current_user.role in ['doctor', 'staff', 'admin'] %}
+                <a href="{{ url_for('patients') }}">
+                    <i class="fas fa-users"></i> Patients
+                </a>
+                {% endif %}
+                
+                <a href="{{ url_for('doctors') }}">
+                    <i class="fas fa-user-md"></i> Doctors
+                </a>
+                
+                {% if current_user.role == 'patient' %}
+                <a href="{{ url_for('book_appointment') }}">
+                    <i class="fas fa-calendar-plus"></i> Book Appointment
+                </a>
+                {% endif %}
+                
+                <a href="{{ url_for('appointments') }}">
+                    <i class="fas fa-calendar-check"></i> Appointments
+                </a>
+                
+                <a href="{{ url_for('prescriptions') }}">
+                    <i class="fas fa-prescription"></i> Prescriptions
+                </a>
+                
+                {% if current_user.role == 'staff' or current_user.role == 'admin' %}
+                <a href="{{ url_for('add_doctor') }}">
+                    <i class="fas fa-user-plus"></i> Add Doctor
+                </a>
+                <a href="{{ url_for('add_patient') }}">
+                    <i class="fas fa-user-plus"></i> Add Patient
+                </a>
+                {% endif %}
+                
+                <a href="{{ url_for('logout') }}" class="text-danger">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </a>
+            </div>
+            {% endif %}
+            
+            <!-- Main Content -->
+            <div class="col-md-{% if current_user.is_authenticated %}10{% else %}12{% endif %} p-0">
+                <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+                    <div class="container-fluid">
+                        <span class="navbar-brand">
+                            <i class="fas fa-heartbeat text-primary me-2"></i>
+                            Healthcare Management System
+                        </span>
+                        {% if current_user.is_authenticated %}
+                        <div class="ms-auto d-flex align-items-center">
+                            <span class="me-3">
+                                <i class="fas fa-user-circle fa-lg text-primary me-1"></i>
+                                <strong>{{ current_user.name }}</strong>
+                                <span class="badge bg-{% if current_user.role == 'admin' %}danger{% elif current_user.role == 'doctor' %}success{% elif current_user.role == 'staff' %}info{% else %}primary{% endif %} ms-2">
+                                    {{ current_user.role|title }}
+                                </span>
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </nav>
+                
+                <div class="content">
+                    <!-- Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="flash-message alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                    <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'danger' %}exclamation-circle{% elif category == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} me-2"></i>
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+                    
+                    {% block content %}{% endblock %}
+                    
+                    <!-- Footer -->
+                    <div class="footer text-center text-muted">
+                        <small>
+                            <i class="fas fa-copyright me-1"></i> 2026 Healthcare Management System. All rights reserved.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Auto-hide flash messages after 5 seconds
+        setTimeout(function() {
+            document.querySelectorAll('.flash-message').forEach(function(msg) {
+                msg.style.transition = 'opacity 0.5s';
+                msg.style.opacity = '0';
+                setTimeout(function() {
+                    msg.remove();
+                }, 500);
+            });
+        }, 5000);
+        
+        // Add active class to current nav link
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentLocation = window.location.pathname;
+            const navLinks = document.querySelectorAll('.sidebar a');
+            
+            navLinks.forEach(link => {
+                const linkPath = link.getAttribute('href');
+                
+                // Handle conditional dashboard link
+                if (linkPath === currentLocation) {
+                    link.classList.add('active');
+                    link.style.background = 'rgba(52, 152, 219, 0.2)';
+                    link.style.borderLeft = '3px solid #3498db';
+                }
+                
+                // Special handling for dashboard links
+                if ((currentLocation === '/dashboard' || currentLocation === '/doctor/dashboard') && 
+                    link.innerHTML.includes('Dashboard')) {
+                    link.classList.add('active');
+                    link.style.background = 'rgba(52, 152, 219, 0.2)';
+                    link.style.borderLeft = '3px solid #3498db';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
